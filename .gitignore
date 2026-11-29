@@ -1,0 +1,41 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.cache/
+coverage/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+/logs/
+
+# Secrets and local host config
+.env
+.env.*
+!.env.example
+.mcp.json
+.cursor/mcp.json
+.codex/config.toml
+.pi/mcp.json
+.claude/settings.local.json
+
+# Personal workspace files (copy the *.example files and fill them in locally)
+/MEMORY.md
+/USER-PREFERENCES.md
+/plan.md
+/knowledge/
+/agency/
+/rheingold.config.json
+/Tools/*-data/
+
+# Local runtime data written by the MCP server
+.agents/experience/
+.agents/handoff/
+
+# ComfyUI connector: the workspace's own workflows and the jobs log (examples ship in .agents/packages/comfy/examples)
+/comfy/
+

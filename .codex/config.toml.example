@@ -1,0 +1,6 @@
+# ---metadata---
+# description: Example Codex config with the rheingold MCP server only. Copy to .codex/config.toml.
+# ---end---
+[mcp_servers.rheingold]
+command = "node"
+args = ["--experimental-strip-types", ".agents/mcp/rheingold/src/server.ts"]

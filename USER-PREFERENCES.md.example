@@ -1,0 +1,13 @@
+---
+type: user-preferences
+description: Example personal preferences for every model and sub-agent. Copy to USER-PREFERENCES.md; one bullet per preference, edit an existing bullet instead of adding a second one.
+owner: user
+last-updated: 2026-11-26
+---
+
+# User Preferences
+
+- Reply in English; write files in English.
+- Propose the next step and wait for approval before starting it.
+- No publishing or paid generation without an explicit go.
+- No long test runs during work; run the focused test for the change.

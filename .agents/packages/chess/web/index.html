@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  ---metadata---
+  type: app-source
+  @description: Raul chess board page: header, chessground board, move strip; compact layout for picture-in-picture.
+  @depends: web/style.css, web/app.js, chessground assets
+  last-updated: 2026-11-03
+  last-model: claude-opus-5-5 (example-engineer)
+  last-change: create
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raul Chess</title>
+  <link rel="stylesheet" href="/vendor/cg-assets/chessground.base.css">
+  <link rel="stylesheet" href="/vendor/cg-assets/chessground.cburnett.css">
+  <link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+  <main class="app" id="app">
+    <header class="top">
+      <div>
+        <div class="title">Raul / Chess</div>
+        <div class="sub" id="sub">No game</div>
+      </div>
+      <div class="actions">
+        <span class="chip" id="status">Waiting</span>
+        <button class="sq" id="pip" title="Picture-in-picture">&#x29C9;</button>
+      </div>
+    </header>
+    <section class="stage"><div class="board" id="board"></div></section>
+    <footer class="strip">
+      <div class="moves" id="moves"></div>
+      <div class="say" id="say"></div>
+    </footer>
+    <nav class="controls" id="controls">
+      <button class="pill" data-color="white">New / White</button>
+      <button class="pill" data-color="black">New / Black</button>
+      <button class="pill" id="resign">Resign</button>
+    </nav>
+  </main>
+  <div class="away" id="away">Playing in picture-in-picture</div>
+  <script type="module" src="/web/app.js"></script>
+</body>
+</html>

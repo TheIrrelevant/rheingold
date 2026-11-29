@@ -1,0 +1,76 @@
+/*
+ * ---metadata---
+ * type: app-source
+ * @description: Kraftreich look for the Raul chess page: obsidian and bone squares, Avenir uppercase labels, responsive down to picture-in-picture size.
+ * last-updated: 2026-11-03
+ * last-model: claude-opus-5-5 (example-engineer)
+ * last-change: create
+ */
+:root {
+  --obsidian: #222121;
+  --bone: #F9FEFF;
+  --ash: #E2E7E9;
+  --mid: #8E9396;
+  --night: #161515;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--night); color: var(--bone); }
+body { font-family: Avenir, "Avenir Next", system-ui, sans-serif; }
+button { font: inherit; color: inherit; background: none; cursor: pointer; }
+
+.app {
+  height: 100vh;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(8px, 3vmin, 28px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: clamp(6px, 1.6vmin, 14px);
+  container-type: size;
+}
+.top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--bone); padding-bottom: 6px; }
+.title { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
+.sub { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--ash); opacity: .75; margin-top: 3px; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.chip { border: 1px solid var(--bone); border-radius: 99px; padding: 2px 9px; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
+.chip.raul { border-color: var(--mid); color: var(--mid); }
+.sq { border: 1px solid var(--bone); padding: 2px 7px; font-size: 12px; line-height: 1.2; }
+.sq:hover, .pill:hover { background: var(--bone); color: var(--obsidian); }
+
+.stage { min-height: 0; display: grid; place-items: center; }
+.board { width: min(100cqw - 16px, 100cqh - 130px); aspect-ratio: 1; outline: 1px solid var(--bone); outline-offset: 6px; }
+
+.strip { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--mid); padding-top: 8px; min-height: 26px; }
+.moves { font-size: 11px; letter-spacing: .05em; color: var(--ash); line-height: 1.6; max-height: 3.4em; overflow: auto; }
+.moves b { color: var(--bone); font-weight: 600; }
+.say { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); text-align: right; max-width: 45%; }
+.controls { display: flex; gap: 8px; justify-content: center; }
+.pill { border: 1px solid var(--bone); padding: 5px 12px; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; }
+.away { display: none; height: 100vh; place-items: center; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--mid); }
+body.in-pip .app { display: none; }
+body.in-pip .away { display: grid; }
+
+/* Board: obsidian and bone squares */
+.board cg-board {
+  background-color: var(--bone);
+  background-image: conic-gradient(var(--obsidian) 0 25%, var(--bone) 0 50%, var(--obsidian) 0 75%, var(--bone) 0);
+  background-size: 25% 25%;
+}
+.board cg-board square.last-move { box-shadow: inset 0 0 0 3px var(--mid); }
+.board cg-board square.selected { box-shadow: inset 0 0 0 4px var(--mid); }
+.board cg-board square.move-dest { background: radial-gradient(var(--mid) 17%, transparent 0); }
+.board cg-board square.oc.move-dest { background: radial-gradient(transparent 0 76%, var(--mid) 0); }
+.board cg-board square.check { background: radial-gradient(rgba(142, 147, 150, .95) 0, rgba(142, 147, 150, 0) 72%); }
+.board piece.black { filter: drop-shadow(0 0 1px var(--bone)) drop-shadow(0 0 .5px var(--bone)); }
+.board piece.white { filter: drop-shadow(0 0 1px var(--obsidian)); }
+.board coords coord { color: var(--mid) !important; font-weight: 600; opacity: 1; }
+
+/* Compact: picture-in-picture and small windows */
+@container (max-width: 360px) {
+  .sub, .say, .controls { display: none; }
+  .board { width: min(100cqw - 12px, 100cqh - 70px); outline-offset: 3px; }
+  .title { font-size: 9px; }
+  .moves { font-size: 9px; max-height: 1.7em; }
+}
+body.pip .app { padding: 8px; max-width: none; }
+body.pip .controls, body.pip #pip { display: none; }

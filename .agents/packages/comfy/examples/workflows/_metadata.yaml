@@ -1,0 +1,10 @@
+# ---metadata---
+# type: config
+# @description: Example ComfyUI workflow templates for @rheingold/comfy. Each <name>.json is an API-format workflow, each <name>.meta.json its sidecar (kind, owners, inputs). EXAMPLES ONLY: they need the listed models and nodes on the ComfyUI server; copy them to the workflow folder (default comfy/workflows/) and adapt.
+# last-updated: 2026-11-26
+# last-model: claude-opus-5-5 (example-engineer)
+# last-change: create
+files:
+  image-txt2img.json: SDXL text to image (kind image, owner art-director)
+  video-img2vid.json: Stable Video Diffusion image to clip (kind video, owner video-director)
+  3d-img2mesh.json: Hunyuan3D v2 image to GLB (kind 3d, owner architectural-designer)

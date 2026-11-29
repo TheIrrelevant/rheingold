@@ -1,0 +1,13 @@
+{
+  "kind": "video",
+  "owners": ["video-director"],
+  "example": true,
+  "description": "EXAMPLE. Image to short video clip with Stable Video Diffusion (animated WEBP). Replace with your own workflow exported via Save (API Format).",
+  "requires": ["checkpoint models/checkpoints/svd_xt.safetensors"],
+  "inputs": {
+    "image": { "target": "2.inputs.image", "type": "image", "description": "Start frame: a workspace image path (uploaded first) or a name already on the server." },
+    "seed": { "target": "5.inputs.seed", "type": "integer", "required": false },
+    "frames": { "target": "3.inputs.video_frames", "type": "integer", "required": false },
+    "motion": { "target": "3.inputs.motion_bucket_id", "type": "integer", "required": false, "description": "Motion strength, 1 to 255." }
+  }
+}

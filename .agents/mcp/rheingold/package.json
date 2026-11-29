@@ -1,0 +1,20 @@
+{
+  "name": "@kraftreich/rheingold-mcp",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "rheingold MCP: session gate, hooks, handoff, experience, and subagent spawning.",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "test": "RHEINGOLD_NO_CALENDAR=1 node --experimental-strip-types --test \"src/*.test.ts\" \"src/{features,kernel,infra,hosts}/**/*.test.ts\"",
+    "check:arch": "node --experimental-strip-types ../../packages/arch-check/src/cli.ts ."
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.24.1",
+    "@rheingold/arch-check": "file:../../packages/arch-check",
+    "@rheingold/chess": "file:../../packages/chess",
+    "@rheingold/comfy": "file:../../packages/comfy",
+    "@rheingold/spawn": "file:../../packages/spawn",
+    "zod": "^4.2.1"
+  }
+}

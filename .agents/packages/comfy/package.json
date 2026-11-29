@@ -1,0 +1,18 @@
+{
+  "name": "@rheingold/comfy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ComfyUI connector for the rheingold MCP: HTTP client, workflow templates, job log.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/mock-server.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test src/*.test.ts",
+    "check:arch": "node --experimental-strip-types ../arch-check/src/cli.ts ."
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

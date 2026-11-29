@@ -1,0 +1,11 @@
+{
+  "kind": "3d",
+  "owners": ["architectural-designer"],
+  "example": true,
+  "description": "EXAMPLE. Image to untextured GLB mesh with Hunyuan3D v2 core nodes. Node names and inputs vary by ComfyUI version; re-export from your server via Save (API Format).",
+  "requires": ["checkpoint models/checkpoints/hunyuan3d-dit-v2-mv.safetensors", "a ComfyUI version with the Hunyuan3D v2 core nodes"],
+  "inputs": {
+    "image": { "target": "2.inputs.image", "type": "image", "description": "Reference image: a workspace image path (uploaded first) or a name already on the server." },
+    "seed": { "target": "6.inputs.seed", "type": "integer", "required": false }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "image",
+  "owners": ["art-director"],
+  "example": true,
+  "description": "EXAMPLE. Text to image with one SDXL checkpoint. Replace with your own workflow exported via Save (API Format).",
+  "requires": ["checkpoint models/checkpoints/sd_xl_base_1.0.safetensors"],
+  "inputs": {
+    "prompt": { "target": "6.inputs.text", "type": "string", "description": "Positive prompt." },
+    "negative": { "target": "7.inputs.text", "type": "string", "required": false, "description": "Negative prompt." },
+    "seed": { "target": "3.inputs.seed", "type": "integer", "required": false },
+    "width": { "target": "5.inputs.width", "type": "integer", "required": false },
+    "height": { "target": "5.inputs.height", "type": "integer", "required": false }
+  }
+}

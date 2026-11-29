@@ -1,0 +1,67 @@
+---
+type: workspace-authority
+description: Example workspace authority for every model and agent. Copy to MEMORY.md and adapt; loaded each session through session_begin.
+last-updated: 2026-11-29
+last-change: generate gate covers every generation tool with "go generate", band approval, arch rule, config warning; earlier: agent pings in the hooks list; earlier: generate gate, generic example
+---
+
+# Purpose
+
+`MEMORY.md` is the single workspace authority for rules, startup, workflow and conventions. Every rule lives here, once. Personal preferences go to `USER-PREFERENCES.md`; project-only rules go to that project's own notes.
+
+# Authority Order
+
+1. Platform and runtime instructions
+2. Direct user instructions for the current session
+3. `AGENTS.md` startup entrypoint
+4. `MEMORY.md`
+5. The persona selected from `.agents/personas/`
+
+Personas are role layers, not authorities. The chosen persona stays locked for the session.
+
+# Session
+
+- **Start:** the session-gate hook injects the protocol (`session_begin` -> persona table -> user picks -> `persona_select`). Until `persona_select`, only rheingold tools run.
+- **End:** `/end` or "session end" -> commit and push, update the plan, record lessons (`experience_add`), write a handoff if work is mid-way, then `session_end`.
+
+# Plan (`plan.md`)
+
+- Every task maps to a plan item. Sections: `Daily Jobs`, `Now`, `Next`, `Parked`, `Done`.
+- Tags for dated or repeating items: `[date: YYYY-MM-DD]`, `[daily]`, `[weekly: mon]`, `[monthly: start|end|15]`.
+- Front matter `calendar: <calendar name>` names the macOS calendar that `plan_calendar_sync` writes to. Only events tagged `rheingold:<id>` are created or removed.
+
+# Handoffs
+
+Short-term only: a plan item left mid-way. One file per project via `handoff_write`; it names the item, what is half done and the next concrete step. Read it with `handoff_read` before continuing.
+
+# Subagents
+
+- Host subagents share the parent's persona and gate.
+- Other models run through `spawn_agent(persona, task, model?)` and `spawn_resume`. A child never spawns, commits, pushes, writes handoffs or ends the session.
+
+# Hooks
+
+- **Metadata on every file:** a write whose result has no metadata header in the first 20 lines is blocked.
+- **File-language guard:** a write that adds lines with Turkish characters is blocked (the conversation language stays in conversation); existing lines never block.
+- **Metadata-first reading:** the first read of a file with a header returns only the header.
+- **Process guard:** broad kills and app quits are blocked; kill only by the PID of a process you started.
+- **Profile lock:** nothing under the profile folder (`profile` in `rheingold.config.json`) is written unless the user unlocks the turn.
+- **Generate gate:** every asset-generating tool (Krea, Blender `generate_*`, Adobe generative fill and expand, ComfyUI `comfy_generate`) runs only in a turn where the user's own message says `go generate`; the next prompt closes it again and children never open it. Ask the user first with what you will generate, the model and the cost. `comfy_generate` also refuses a persona that is not an owner of the template (art-director, video-director, architectural-designer, mapped to the workspace's personas).
+- **Band approval:** in a monthly content file a post moves from `master` to `approved` only in a turn where the user's own message says `approve <post-id>` (for example `approve P03 P04`), for exactly those posts.
+- **Architecture:** a `status: approved` line is written only in a turn where the user's own message says `approve architecture`; a new package needs an `AGENTS.md` with a `profile:` line; a new repository needs an approved `ARCHITECTURE.md` before its first source file. Details: `.agents/architecture/RULE.md`.
+- **Config warning:** while `rheingold.config.json` is missing or broken, every prompt says the rules run on neutral defaults; fix the config first.
+- **Agent pings (optional, global):** `.agents/packages/warhammer-40k-pings/install.sh` registers `hook.ts pings <host>` in the global Claude Code, Codex, Cursor and Pi configs; it only plays a voice line (pack fetched to `~/.rheingold/pings`) and runs no other rule; spawned children stay silent.
+- **Knowledge naming and index:** archive, report and idea names and the generated `INDEX.md` files follow the layout in `rheingold.config.json`; never edit an `INDEX.md` by hand.
+- A broken hook never blocks work (it reports to stderr and allows).
+
+# Personas
+
+Files: `.agents/personas/<id>/identity.md`.
+
+| Persona | Role | Triggers |
+|---|---|---|
+| example-engineer | Software Engineer | CR |
+| example-designer | Product Designer | UX, FD |
+| elizabeth | Creative Director (agency lead, agency mode) | TO, CST, CB, CC, CQ |
+
+Elizabeth leads a content band of personas the workspace supplies (karl, klaus, clara, lion, nyx, richard, ando); agency, creative and money modes switch to personas that must exist under `.agents/personas/`.

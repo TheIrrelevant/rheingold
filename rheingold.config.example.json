@@ -1,0 +1,58 @@
+{
+  "knowledge": "knowledge",
+  "profile": "knowledge/profile",
+  "ideas": "knowledge/ideas",
+  "research": "knowledge/research",
+  "agency": "agency",
+  "brand": {
+    "guideline": "guideline",
+    "strategy": "strategy",
+    "content": "content",
+    "reports": "reports",
+    "archive": "archive"
+  },
+  "contentFile": "<YYYY-MM>/<YYYY-MM>.md",
+  "archiveName": "<YYYY>/<Month>/<YYYY-MM-DD>-<kind>",
+  "reportName": "<YYYY-MM-DD>-report.md",
+  "ideaTags": 5,
+  "spawnLog": "logs/spawn-log.md",
+  "spawnStop": "logs/spawn-stop.md",
+  "index": {
+    "knowledge/profile": "Facts about the user. Locked (profile lock).",
+    "knowledge/ideas": "One idea per file, README style, with tags.",
+    "knowledge/research": "Business ideas and claims, fact-checked, with a business model and a plan.",
+    "agency": "Brands as <platform>/<brand>/ with guideline, strategy, content, reports and archive."
+  },
+  "userName": "the user",
+  "blockedChars": "turkish",
+  "node": "node",
+  "modes": {
+    "agency": "elizabeth"
+  },
+  "band": {
+    "lizzy": [
+      "elizabeth"
+    ],
+    "copywriter": [],
+    "assets": [
+      "elizabeth"
+    ],
+    "social media manager": [],
+    "brand manager": [],
+    "art director": [],
+    "video director": [],
+    "photographer": [],
+    "architecture designer": []
+  },
+  "personaNames": {
+    "elizabeth": "Lizzy",
+    "example-engineer": "Engineer",
+    "example-designer": "Designer"
+  },
+  "exampleBrand": "Instagram/Acme",
+  "advisorName": "advisor",
+  "defaultGuideline": {
+    "brand": "Instagram/Acme",
+    "path": "agency/Instagram/Acme/guideline/guideline.md"
+  }
+}

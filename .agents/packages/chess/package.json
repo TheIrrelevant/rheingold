@@ -1,0 +1,22 @@
+{
+  "name": "@rheingold/chess",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chess for Raul: game store, Stockfish engine, board page server (chessground) with picture-in-picture.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test src/*.test.ts",
+    "check:arch": "node --experimental-strip-types ../arch-check/src/cli.ts ."
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "chessground": "9.2.1",
+    "stockfish": "19.0.1"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

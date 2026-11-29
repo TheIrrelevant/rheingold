@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "node --experimental-strip-types .agents/mcp/rheingold/src/hook.ts cursor"
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "node --experimental-strip-types .agents/mcp/rheingold/src/hook.ts cursor"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "node --experimental-strip-types .agents/mcp/rheingold/src/hook.ts cursor"
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "node --experimental-strip-types .agents/mcp/rheingold/src/hook.ts cursor",
+        "matcher": "persona_select|session_end|Write|StrReplace|Edit|Delete|EditNotebook|Shell"
+      }
+    ],
+    "afterMCPExecution": [
+      {
+        "command": "node --experimental-strip-types .agents/mcp/rheingold/src/hook.ts cursor",
+        "matcher": "persona_select|session_end"
+      }
+    ],
+    "stop": [
+      {
+        "command": "node --experimental-strip-types .agents/mcp/rheingold/src/hook.ts cursor"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "node --experimental-strip-types .agents/mcp/rheingold/src/hook.ts cursor"
+      }
+    ]
+  }
+}

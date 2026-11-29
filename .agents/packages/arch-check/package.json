@@ -1,0 +1,19 @@
+{
+  "name": "@rheingold/arch-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency architecture check for workspace packages (RULE.md section 1); Profile B classifier first.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "arch-check": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
