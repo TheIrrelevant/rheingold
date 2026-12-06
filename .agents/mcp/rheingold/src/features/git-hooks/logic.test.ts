@@ -5,11 +5,11 @@
  * @depends: features/git-hooks/index.ts, infra/paths.ts
  * last-updated: 2026-11-29
  * last-model: claude-opus-5-5 (example-engineer)
- * last-change: create (pilot S7b, before Checkpoint 2)
+ * last-change: deps carry the turkish preset (2026-11-30); earlier: create (pilot S7b, before Checkpoint 2)
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Git } from "../../kernel/index.ts";
+import { blockedChars, type Git } from "../../kernel/index.ts";
 import { createPaths } from "../../infra/paths.ts";
 import * as hooks from "./index.ts";
 
@@ -20,7 +20,7 @@ function fakeGit(answers: Record<string, string | undefined>): Git & { hooks: Re
   const installed: Record<string, string> = {};
   return { run: (_repo, args) => answers[args.join(" ")], installHook: (_repo, name, body) => void (installed[name] = body), hooks: installed };
 }
-const deps = (git: Git, changelog = true): hooks.GitHooksDeps => ({ git, paths: createPaths("/r"), exists: (p) => changelog && p.endsWith("CHANGELOG.md") });
+const deps = (git: Git, changelog = true): hooks.GitHooksDeps => ({ git, paths: createPaths("/r"), exists: (p) => changelog && p.endsWith("CHANGELOG.md"), blocked: blockedChars("turkish") });
 
 test("pre-commit: Turkish, headers, legacy files, changelog", () => {
   const git = fakeGit({

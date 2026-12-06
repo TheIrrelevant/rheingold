@@ -1,0 +1,1 @@
+{"v":1,"host":"claude","session":"fixture-1","cwd":"/work/ExampleApp","phase":"working","phaseSince":1000,"turnStartedAt":1000,"updatedAt":2000,"tool":"Edit","child":false,"inWorkspace":true,"origin":{"bundleId":"com.todesktop.cursor","pids":[42,7]},"transcript":"/t/fixture-1.jsonl"}

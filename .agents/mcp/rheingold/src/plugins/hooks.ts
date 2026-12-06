@@ -4,13 +4,13 @@
  * @description: Hook plugin list of the rheingold runtime (ADR 0004, split from plugins.ts in 12d): HOOK_RULES in execution order, one line per rule (// plugin:<id>), the shared hook wiring, hookInfra, the guarded rule builder and hookEngine.
  * @layer: entry
  * @depends: kernel/plugin.ts, kernel/hook-rule.ts, hosts/index.ts, infra/index.ts, features/<name>/index.ts
- * last-updated: 2026-11-29
+ * last-updated: 2026-12-06
  * last-model: claude-opus-5-5 (example-engineer)
- * last-change: content-band gets the user name for post approval (12f D2); earlier: generate-gate rule after arch (12f D1); earlier: arch rule gets the ArchChecker (12d-4); earlier: ArchTree gets paths for the commit check (12d-3); earlier: arch rule gets paths and the ArchTree (12d-2); earlier: arch rule after vault (12d-1); earlier: create (rheingold 12d, moved from plugins.ts for the 200-line limit)
+ * last-change: touchbar bundle default in .agents/packages/touchbar-rheingold (ADR 0015 amendment 3); earlier: touchbar rule last, its wiring (ADR 0015); earlier: file-rules get blocked characters from Config (2026-11-30); earlier: content-band gets the user name for post approval (12f D2); earlier: generate-gate rule after arch (12f D1); earlier: arch rule gets the ArchChecker (12d-4); earlier: ArchTree gets paths for the commit check (12d-3); earlier: arch rule gets paths and the ArchTree (12d-2); earlier: arch rule after vault (12d-1); earlier: create (rheingold 12d, moved from plugins.ts for the 200-line limit)
  */
-import { contentNamePattern, contentPathPattern, modeNames, type Ctx, type HookInfra, type HookRule, type Infra, type Outcome, type Payload, type PluginFactory } from "../kernel/index.ts";
+import { blockedChars, contentNamePattern, type AgentHost, contentPathPattern, modeNames, type Ctx, type HookInfra, type HookRule, type Infra, type Outcome, type Payload, type PluginFactory } from "../kernel/index.ts";
 import { createEditSnapshot, runHook } from "../hosts/index.ts";
-import { createGit, createTempStore, createTranscript, createUsageSnapshot, defaultUsagePath } from "../infra/index.ts";
+import { createAppStarter, createGit, createTempStore, createTouchbarStore, createTranscript, createUsageSnapshot, defaultUsagePath, touchbarBase, touchbarOrigin } from "../infra/index.ts";
 import * as advisor from "../features/advisor-budget/index.ts";
 import * as arch from "../features/arch/index.ts";
 import * as generate from "../features/generate/index.ts";
@@ -21,6 +21,7 @@ import * as processGuard from "../features/process-guard/index.ts";
 import * as profileLock from "../features/profile-lock/index.ts";
 import * as session from "../features/session/index.ts";
 import * as spawn from "../features/spawn/index.ts";
+import * as touchbar from "../features/touchbar/index.ts";
 import * as vault from "../features/vault/index.ts";
 import * as workspace from "../features/workspace/index.ts";
 
@@ -49,7 +50,7 @@ export const HOOK_RULES: PluginFactory<HookRule, HookInfra>[] = [
   (ctx, io) => session.sessionFlowRule(hook(ctx, io).gate, hook(ctx, io).end), // plugin:session-flow
   () => processGuard.processGuardRule(), // plugin:process-guard
   (ctx, io) =>
-    fileRules.fileRulesRule({ paths: ctx.paths, snapshot: hook(ctx, io).snapshot, files: hook(ctx, io).files, seen: fileRules.createSeenList(io.temp) }), // plugin:file-rules
+    fileRules.fileRulesRule({ paths: ctx.paths, snapshot: hook(ctx, io).snapshot, files: hook(ctx, io).files, seen: fileRules.createSeenList(io.temp), blocked: blockedChars(ctx.config.blockedChars) }), // plugin:file-rules
   (ctx, io) =>
     vault.vaultRule({ paths: ctx.paths, tree: vault.createVaultTree(io.fs), names: vault.vaultNames(ctx.config.layout) }, () => ctx.clock.now().toISOString().slice(0, 10)), // plugin:vault
   (ctx, io) => arch.archRule({ session: hook(ctx, io).store, snapshot: hook(ctx, io).snapshot, paths: ctx.paths, tree: arch.createArchTree(io.fs, ctx.paths), checker: arch.createArchChecker(io.fs, ctx.paths), userName: ctx.config.userName }), // plugin:arch
@@ -81,8 +82,28 @@ export const HOOK_RULES: PluginFactory<HookRule, HookInfra>[] = [
     const log = spawn.createSpawnLog(io.fs, ctx.paths, layout.spawnLog, ctx.log);
     return spawn.spawnBudgetRule({ names: { userName, knowledge: layout.knowledge }, usage: io.usage, transcript: io.transcript, session: hook(ctx, io).store, log }, ctx.clock);
   }, // plugin:spawn-budget
-  (ctx) => session.configWarningRule(ctx.config.warning) // plugin:config-warning
+  (ctx) => session.configWarningRule(ctx.config.warning), // plugin:config-warning
+  (ctx) => touchbar.touchbarRule(touchbarDeps(ctx)) // plugin:touchbar
 ];
+
+/**
+ * Touchbar wiring (ADR 0015): records under ~/.rheingold/touchbar (env RHEINGOLD_TOUCHBAR_DIR for tests); the bar bundle from
+ * env RHEINGOLD_TOUCHBAR_APP, else the repo build (an empty value starts nothing); no starter in spawned children.
+ */
+function touchbarDeps(ctx: Ctx): touchbar.TouchbarDeps {
+  const base = touchbarBase();
+  const raw = createTouchbarStore(base);
+  const store: touchbar.TouchbarStore = { ...raw, read: (name) => raw.read(name) as touchbar.TouchbarRecord | undefined };
+  const child = Boolean(process.env.RHEINGOLD_CHILD);
+  const bundle = process.env.RHEINGOLD_TOUCHBAR_APP ?? ctx.paths.resolve(ctx.paths.root, ".agents/packages/touchbar-rheingold/build/Touchbar Rheingold.app");
+  return {
+    store,
+    starter: child || bundle === "" ? undefined : createAppStarter(bundle, base),
+    now: () => ctx.clock.now().getTime(),
+    child,
+    origin: () => touchbarOrigin()
+  };
+}
 
 /** The hook-only ports on top of Infra: session temp store, git, transcripts, the usage snapshot (Config flag or default path). */
 export function hookInfra(ctx: Ctx, io: Infra): HookInfra {
@@ -107,8 +128,8 @@ function buildRules(ctx: Ctx, io: HookInfra): HookRule[] {
   return rules;
 }
 
-export function hookEngine(ctx: Ctx, io: HookInfra, only?: string[]): (payload: Payload) => Outcome {
+export function hookEngine(ctx: Ctx, io: HookInfra, only?: string[], host?: AgentHost): (payload: Payload) => Outcome {
   const active = buildRules(ctx, io).filter((rule) => !only || only.includes(rule.id));
   const { store, applyEdit } = hook(ctx, io);
-  return (payload) => runHook(active, { paths: ctx.paths, session: store, applyEdit, log: ctx.log }, payload);
+  return (payload) => runHook(active, { paths: ctx.paths, session: store, applyEdit, log: ctx.log }, payload, host);
 }

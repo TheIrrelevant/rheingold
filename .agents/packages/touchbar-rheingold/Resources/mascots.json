@@ -1,0 +1,102 @@
+{
+  "claude": {
+    "height": 10,
+    "palette": {
+      "a": "#DA7758"
+    },
+    "rows": [
+      "...aaaaaaaaaaaa...",
+      "...aaaaaaaaaaaa...",
+      "...aa.aaaaaa.aa...",
+      "...aa.aaaaaa.aa...",
+      ".aaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaa.",
+      "...aaaaaaaaaaaa...",
+      "...aaaaaaaaaaaa...",
+      "....a.a....a.a....",
+      "....a.a....a.a...."
+    ],
+    "width": 18
+  },
+  "codex": {
+    "height": 16,
+    "palette": {
+      "a": "#AAAAFF",
+      "b": "#000000",
+      "c": "#55AAFF",
+      "d": "#000055",
+      "e": "#555555",
+      "f": "#5555FF",
+      "g": "#AAFFFF",
+      "h": "#005555",
+      "i": "#5555AA"
+    },
+    "rows": [
+      "....aaa.bb....",
+      "...aacaaaaa...",
+      "..dcccccccaa..",
+      ".cccccccccaa..",
+      "cccceeeeeecaa.",
+      "fccceeeeeeeccb",
+      "fcccegeeeeeccc",
+      "dcccegeeggeccd",
+      ".cccheehheecc.",
+      ".ffcceehheccc.",
+      "..ifcccccccd..",
+      "...ciccccci...",
+      "..cccccccccc..",
+      "..ccifcccccc..",
+      "....icdicb....",
+      "....dcdicd...."
+    ],
+    "width": 14
+  },
+  "cursor": {
+    "height": 24,
+    "palette": {
+      "a": "#FFFFFF"
+    },
+    "rows": [
+      "........aaaaaaaa........",
+      "......aaaaaaaaaaaa......",
+      ".....aaaaaaaaaaaaaa.....",
+      "...aaaaaaaaaaaaaaaaaa...",
+      "...aaaaaaaaaaaaaaa..a...",
+      "..aaaaaaaaaaa..aaaa.aa..",
+      ".aaaaaaaaaaaa...aaa..aa.",
+      ".aaaaaaaaaaaa...aaa..aa.",
+      "aaaaaaaaaaaaaa..aaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaa",
+      ".aaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaa.",
+      "..aaaaaaaaaaaaaaaaaaaa..",
+      "...aaaaaaaaaaaaaaaaaa...",
+      "....aaaaaaaaaaaaaaaa....",
+      ".....aaaaaaaaaaaaaa.....",
+      "......aaaaaaaaaaaa......",
+      ".........aaaaaa........."
+    ],
+    "width": 24
+  },
+  "pi": {
+    "height": 4,
+    "palette": {
+      "a": "#F09082",
+      "b": "#4D9ABF",
+      "c": "#F1BE58"
+    },
+    "rows": [
+      "aaa.",
+      "b.a.",
+      "bb.c",
+      "b..c"
+    ],
+    "width": 4
+  }
+}

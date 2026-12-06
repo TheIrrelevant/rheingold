@@ -1,0 +1,3 @@
+{"type":"session","id":"sess-1","timestamp":"2023-11-14T22:13:20.000Z","cwd":"/work/Repo"}
+{"type":"message","timestamp":"2023-11-14T22:13:30.000Z","message":{"role":"user","content":"fixture"}}
+{"type":"message","timestamp":"2023-11-14T22:13:40.000Z","message":{"role":"assistant","model":"nvidia/nemotron-3:free","provider":"openrouter","thinkingLevel":"medium","usage":{"input":100,"output":50,"cacheRead":800,"cacheWrite":100,"totalTokens":1050}}}

@@ -9,6 +9,8 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -18,13 +20,16 @@ const SESSION = "rheingold-hook-smoke";
 // Built from parts so no scanner reads a real broad kill in this file; the hook never runs it, it only judges it.
 const BROAD_KILL = ["kill", "all"].join("") + " Finder";
 
+const TOUCHBAR_DIR = mkdtempSync(join(tmpdir(), "rheingold-touchbar-"));
+
 type Run = { status: number | null; out: string; err: string };
 
 function run(args: string[], payload?: unknown): Run {
   const result = spawnSync(process.execPath, ["--experimental-strip-types", join(here, "hook.ts"), ...args], {
     input: payload === undefined ? "" : JSON.stringify(payload),
     encoding: "utf8",
-    env: { ...process.env, RHEINGOLD_CHILD: "", RHEINGOLD_NO_CALENDAR: "1" },
+    // The touchbar rule writes into a temp folder and starts nothing (ADR 0015).
+    env: { ...process.env, RHEINGOLD_CHILD: "", RHEINGOLD_NO_CALENDAR: "1", RHEINGOLD_TOUCHBAR_DIR: TOUCHBAR_DIR, RHEINGOLD_TOUCHBAR_APP: "" },
     timeout: 20_000
   });
   return { status: result.status, out: result.stdout, err: result.stderr };

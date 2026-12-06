@@ -6,9 +6,9 @@
  * @depends: kernel/ports.ts, kernel/checked-path.ts, kernel/file-checks.ts, kernel/types.ts
  * last-updated: 2026-11-29
  * last-model: claude-opus-5-5 (example-engineer)
- * last-change: create (pilot S7a): moved from hooks/checks.ts
+ * last-change: blocked characters from Config instead of fixed Turkish (2026-11-30); earlier: create (pilot S7a): moved from hooks/checks.ts
  */
-import { ALLOW, hasMetadata, isChecked, metadataPreview, newTurkishLines, type EditSnapshot, type Paths, type Verdict } from "../../kernel/index.ts";
+import { ALLOW, hasMetadata, isChecked, metadataPreview, newBlockedLines, type BlockedChars, type EditSnapshot, type Paths, type Verdict } from "../../kernel/index.ts";
 
 /** Current text of a file: undefined when missing or unreadable. */
 export interface FileText {
@@ -26,6 +26,8 @@ export interface FileRulesDeps {
   snapshot: EditSnapshot;
   files: FileText;
   seen: SeenList;
+  /** Characters a write may not add (Config.blockedChars); undefined blocks nothing. */
+  blocked?: BlockedChars;
 }
 
 /** An unreadable file counts as missing here, as before. */
@@ -40,18 +42,18 @@ function beforeText(snapshot: EditSnapshot, path: string): string | undefined {
 /**
  * Write check. `after` is the full file content once the write lands.
  * Metadata: required in the result unless the existing file already had none (legacy file).
- * Turkish: blocks only lines the write adds, so legacy lines do not lock a file.
+ * Blocked characters (Config.blockedChars): blocks only lines the write adds, so legacy lines do not lock a file.
  */
 export function checkWrite(deps: FileRulesDeps, root: string, path: string, after: string): Verdict {
   if (!isChecked(deps.paths, root, path)) {
     return ALLOW;
   }
   const before = beforeText(deps.snapshot, path);
-  const added = newTurkishLines(before ?? "", after);
+  const added = newBlockedLines(deps.blocked, before ?? "", after);
   if (added.length > 0) {
     return {
       allow: false,
-      reason: `Turkish characters in ${path}. Files are English only; Turkish stays in conversation. First line: ${added[0].trim().slice(0, 120)}`
+      reason: `${deps.blocked?.name} characters in ${path}. Files may not carry them; they stay in conversation. First line: ${added[0].trim().slice(0, 120)}`
     };
   }
   const required = hasMetadata(deps.paths, path, after);

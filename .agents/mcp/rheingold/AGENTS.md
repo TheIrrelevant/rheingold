@@ -6,7 +6,7 @@ layer: entry
 kind: platform
 last-updated: 2026-11-29
 last-model: claude-opus-5-5 (example-engineer)
-last-change: design now in ARCHITECTURE.md (pilot S11d); earlier: legacy list empty, shims moved to src/testkit, file map (pilot S11b); earlier: rule engine and HOOK_RULES in the file map, pre-checks and pennybacker-mode off the legacy list (pilot S9e); earlier: hosts and features in the file map, hooks/codex.ts off the legacy list (pilot S8); earlier: kernel and infra in the file map (pilot S2); earlier: profile B declared, legacy list for arch-check
+last-change: touchbar bundle default moved to the package (ADR 0015 amendment 3); earlier: touchbar state folder and bundle env (ADR 0015); earlier: design now in ARCHITECTURE.md (pilot S11d); earlier: legacy list empty, shims moved to src/testkit, file map (pilot S11b); earlier: rule engine and HOOK_RULES in the file map, pre-checks and pennybacker-mode off the legacy list (pilot S9e); earlier: hosts and features in the file map, hooks/codex.ts off the legacy list (pilot S8); earlier: kernel and infra in the file map (pilot S2); earlier: profile B declared, legacy list for arch-check
 ---
 
 # rheingold MCP
@@ -22,7 +22,7 @@ Workspace runtime for every host (Claude Code, Cursor, Codex, Pi): the MCP serve
 
 ## Dependencies
 
-`@modelcontextprotocol/sdk`, `zod`, `@rheingold/spawn` (`.agents/packages/spawn`), `@rheingold/chess` (`.agents/packages/chess`), `@rheingold/comfy` (`.agents/packages/comfy`; env `RHEINGOLD_COMFY_URL`, `RHEINGOLD_COMFY_TOKEN`), `@rheingold/arch-check` (`.agents/packages/arch-check`: runtime for the arch hook notes in `features/arch/external.ts`, and the `check:arch` script by path).
+`@modelcontextprotocol/sdk`, `zod`, `@rheingold/spawn` (`.agents/packages/spawn`), `@rheingold/chess` (`.agents/packages/chess`), `@rheingold/comfy` (`.agents/packages/comfy`; env `RHEINGOLD_COMFY_URL`, `RHEINGOLD_COMFY_TOKEN`), `@rheingold/arch-check` (`.agents/packages/arch-check`: runtime for the arch hook notes in `features/arch/external.ts`, and the `check:arch` script by path). Writes the Touchbar Rheingold state folder `~/.rheingold/touchbar` (env `RHEINGOLD_TOUCHBAR_DIR`) and starts its bundle (env `RHEINGOLD_TOUCHBAR_APP`, default `.agents/packages/touchbar-rheingold/build/Touchbar Rheingold.app`, empty = never) (ADR 0015 amendment 3).
 
 ## Repository
 

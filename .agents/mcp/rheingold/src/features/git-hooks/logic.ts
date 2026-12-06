@@ -6,15 +6,17 @@
  * @depends: kernel/ports.ts, kernel/checked-path.ts, kernel/file-checks.ts
  * last-updated: 2026-11-29
  * last-model: claude-opus-5-5 (example-engineer)
- * last-change: create (pilot S7b): moved from hooks/git.ts; git through the Git port, metadata and path checks from the kernel
+ * last-change: blocked characters from Config (2026-11-30); earlier: create (pilot S7b): moved from hooks/git.ts; git through the Git port, metadata and path checks from the kernel
  */
-import { hasMetadata, isChecked, newTurkishLines, type Git, type Paths } from "../../kernel/index.ts";
+import { hasMetadata, isChecked, newBlockedLines, type BlockedChars, type Git, type Paths } from "../../kernel/index.ts";
 
 export interface GitHooksDeps {
   git: Git;
   paths: Paths;
   /** True when a file exists. */
   exists(path: string): boolean;
+  /** Characters a commit may not add (Config.blockedChars); undefined blocks nothing. */
+  blocked?: BlockedChars;
 }
 
 /** Returns the list of problems; empty means the commit may proceed. */
@@ -29,8 +31,8 @@ export function preCommit(deps: GitHooksDeps, repo: string): string[] {
     }
     const after = git.run(repo, ["show", `:${file}`]) ?? "";
     const before = git.run(repo, ["show", `HEAD:${file}`]);
-    if (newTurkishLines(before ?? "", after).length > 0) {
-      errors.push(`Turkish characters added in ${file}`);
+    if (newBlockedLines(deps.blocked, before ?? "", after).length > 0) {
+      errors.push(`${deps.blocked?.name} characters added in ${file}`);
     }
     const legacy = before !== undefined && hasMetadata(paths, path, before) === false;
     if (hasMetadata(paths, path, after) === false && !legacy) {

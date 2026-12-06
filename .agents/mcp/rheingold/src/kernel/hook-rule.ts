@@ -4,17 +4,28 @@
  * @description: HookRule contract (ADR 0004) and its events. Every handler is optional; HOOK_RULES order (src/plugins.ts) is execution order. Feature ports are closed over by each rule's factory, so handlers take only the event.
  * @layer: shared
  * @depends: kernel/types.ts, kernel/ports.ts
- * last-updated: 2026-11-29
+ * last-updated: 2026-12-05
  * last-model: claude-opus-5-5 (example-engineer)
- * last-change: prompt is the user's own text, rawPrompt the payload (pilot S10c); earlier: create (pilot S9a)
+ * last-change: host on every event, onNotification and onSessionEnd (ADR 0015); earlier: prompt is the user's own text, rawPrompt the payload (pilot S10c); earlier: create (pilot S9a)
  */
 import type { SessionView } from "./ports.ts";
 import type { Payload, Verdict } from "./types.ts";
+
+/** The agent host a hook run came from (the hook.ts mode); payloads of Codex and Pi are rewritten to the Claude shape, so only the mode knows it. */
+export type AgentHost = "claude" | "codex" | "cursor" | "pi";
 
 export interface HookEvent {
   /** session_id, else conversation_id, else "unknown". */
   session: string;
   payload: Payload;
+  /** Set by hook.ts from its mode (ADR 0015); undefined when the engine runs without one (tests, tools). */
+  host?: AgentHost;
+}
+
+/** Claude Notification (permission_prompt, idle_prompt, ...) and Codex PermissionRequest. */
+export interface NotificationEvent extends HookEvent {
+  /** Claude `notification_type`; "permission_prompt" for Codex PermissionRequest. */
+  kind?: string;
 }
 
 export interface PromptEvent extends HookEvent {
@@ -68,4 +79,8 @@ export interface HookRule {
   /** The first block text wins. */
   onStop?(ev: HookEvent): string | undefined;
   onSubagentStop?(ev: SubagentEvent): void;
+  /** Every rule runs; no output (ADR 0015). */
+  onNotification?(ev: NotificationEvent): void;
+  /** Every rule runs; no output (ADR 0015). */
+  onSessionEnd?(ev: HookEvent): void;
 }

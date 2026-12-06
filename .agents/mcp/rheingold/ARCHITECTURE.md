@@ -65,6 +65,7 @@ Further rules: no import between features; `Fs` and `TempStore` types only in da
 | `chess` | backend, business (`ChessPort`), external (`@rheingold/chess`) | chess_* tools | tool group |
 | `comfy` | backend (`tools`), business (`ComfyPort`, `insideRoot`), external (`@rheingold/comfy`) | comfy_* tools (ComfyUI on a separate GPU machine, address from env) (ADR 0014) | tool group |
 | `generate` | backend (`rules`), business (`logic`) | generation gate over every asset-generating tool (ADR 0014) | rule |
+| `touchbar` | backend (`rules`), business (`logic`), infra (`infra/touchbar.ts`) | Touchbar Rheingold state contract v1 writer and info bar starter; shared fixtures `fixtures/v1` (ADR 0015) | rule |
 | `arch` | backend (`rules`), business (`logic`), data (`io`), external (`@rheingold/arch-check`) | per-write arch rule: approval turn, declared packages, new-repo design gate, arch-check notes (ADR 0013) | rule |
 | `example-app.ts` | external, single file | mounts dw_* tools by dynamic import through `Infra.load` | tool group |
 | `file-rules` | backend, business, data (seen list, file text) | metadata header, blocked characters, metadata-first read | rule |
@@ -205,6 +206,7 @@ Events: `HookEvent { session, payload }`. `PromptEvent.prompt` is the user's own
 | 11 | `content-band` | content-band | preTool, shell (content files by `contentPathPattern` in `kernel/layout.ts`: absolute path, either separator); prompt: "approve P03" opens master -> approved for those posts this turn (ADR 0014) |
 | 12 | `spawn-budget` | spawn | preTool (Agent tools); subagentStop: spawn log |
 | 13 | `config-warning` | session | prompt: note while `rheingold.config.json` is missing or broken (does not restore guards) |
+| 14 | `touchbar` | touchbar | observe-only (ADR 0015): sessionStart / prompt / allowed tool / post-tool / notification / stop write the Touchbar Rheingold state record of the session (`~/.rheingold/touchbar/v1/sessions`), session end deletes it, stale records swept; a prompt starts the info bar when it is not running (never in a child); only runs with a host (hook.ts mode) |
 
 The `arch` rule grows in slices (ADR 0013): 12d-1 to 12d-4 built. `session_begin` returns `hookRules` (id and description per rule, from `HOOK_RULES`) next to the older `hooks` text list.
 
@@ -212,7 +214,7 @@ The `arch` rule grows in slices (ADR 0013): 12d-1 to 12d-4 built. `session_begin
 
 1. **MCP tool call.** `server.ts` builds `Ctx` and `Infra` once, calls each `TOOL_GROUPS` factory and `register(server)` in list order, then connects stdio. A call reaches the feature's `tools.ts` (zod schema), which runs business logic over the ports its factory received and returns `jsonResult`; failures come back as `isError` text results.
 2. **Pre-tool hook.** Host -> `hook.ts <host>` reads the payload. Codex payloads go through `hosts/codex.ts` `fromCodex` (one payload per patched file), Pi through `hosts/pi.ts` `fromPi`, both with `HostDeps`; Claude and Cursor skip duplicate runs (`isDuplicateRun`). `hookEngine` (plugins.ts) builds the rules, `runHook` (`hosts/engine.ts`) builds one `ToolEvent`, runs `onPreTool` in order until the first deny, then `onAllowed` on allow; `hosts/reply.ts` writes the host format. For Codex the first deny across files wins.
-3. **Prompt hook.** `runHook` computes `userText` once, then `onPrompt` in list order: session-gate (mark child), modes, session-flow, arch, generate-gate, profile-lock, advisor-budget, content-band (post approval), config-warning; texts join in that order.
+3. **Prompt hook.** `runHook` computes `userText` once, then `onPrompt` in list order: session-gate (mark child), modes, session-flow, arch, generate-gate, profile-lock, advisor-budget, content-band (post approval), config-warning, touchbar (writes, no text); texts join in that order. Every event carries `host` from the hook.ts mode (ADR 0015); Notification / PermissionRequest go to `onNotification`, SessionEnd to `onSessionEnd`.
 4. **Git stage.** `hook.ts git pre-commit|pre-push [repo]` calls `features/git-hooks` `preCommit` / `prePush` over `Git` and `Paths`; errors exit 1. `git install <repo...>` writes hooks with the node path from `Config`.
 5. **Pings and pi-skills.** `hook.ts pings <host>` maps the event to a sound category (`features/pings`) and plays it through `Pinger`, silent for a spawned child. `hook.ts pi-skills` returns the session persona's skill folder (`createPiSkills`).
 
@@ -270,3 +272,4 @@ Session keys and owners: `persona`, `firstPrompt`, `touched`, `ending`, `stopBlo
 | [0012](adr/0012-arch-check-package.md) | arch-check package | accepted (the user 2026-11-29) |
 | [0013](adr/0013-per-write-arch-rule.md) | Per-write arch rule | accepted (the user 2026-11-29) |
 | [0014](adr/0014-generation-gate-band-approval-comfy.md) | Generation gate, band approval, ComfyUI plugin | accepted (the user 2026-11-29) |
+| [0015](adr/0015-touchbar-state-writer.md) | Touchbar state writer (host on events, onNotification, onSessionEnd, touchbar rule) | approved (the user 2026-12-05) |

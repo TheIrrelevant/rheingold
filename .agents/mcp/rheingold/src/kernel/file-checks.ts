@@ -6,7 +6,7 @@
  * @depends: none
  * last-updated: 2026-11-29
  * last-model: claude-opus-5-5 (example-engineer)
- * last-change: create (pilot S2): moved from hooks/rules.ts; hasMetadata now takes the extension (callers derive it through Paths)
+ * last-change: blockedChars presets and newBlockedLines (Config.blockedChars is read, 2026-11-30); earlier: create (pilot S2): moved from hooks/rules.ts; hasMetadata now takes the extension (callers derive it through Paths)
  */
 
 // c-cedilla, g-breve, dotless i, o-umlaut, s-cedilla, u-umlaut and their capitals, plus dotted capital I.
@@ -36,10 +36,35 @@ export function hasTurkish(text: string): boolean {
   return TURKISH.test(text);
 }
 
+/** Characters blocked in files (Config.blockedChars): a preset name or the characters themselves. */
+export interface BlockedChars {
+  /** Words for messages, such as "Turkish". */
+  name: string;
+  pattern: RegExp;
+}
+
+const PRESETS: Record<string, BlockedChars> = { turkish: { name: "Turkish", pattern: TURKISH } };
+
+/** Config.blockedChars -> the check: "turkish" is a preset; any other text blocks its own characters; empty blocks nothing. */
+export function blockedChars(value: string | undefined): BlockedChars | undefined {
+  const text = value?.trim();
+  if (!text) return undefined;
+  const preset = PRESETS[text.toLowerCase()];
+  if (preset) return preset;
+  const chars = [...new Set(text)].map((c) => c.replace(/[\\\]^-]/g, "\\$&")).join("");
+  return { name: `blocked (${text})`, pattern: new RegExp(`[${chars}]`, "u") };
+}
+
+/** Lines in `after` that carry blocked characters and did not exist in `before`. */
+export function newBlockedLines(blocked: BlockedChars | undefined, before: string, after: string): string[] {
+  if (!blocked) return [];
+  const old = new Set(before.split("\n"));
+  return after.split("\n").filter((line) => blocked.pattern.test(line) && !old.has(line));
+}
+
 /** Lines in `after` that carry Turkish characters and did not exist in `before`. */
 export function newTurkishLines(before: string, after: string): string[] {
-  const old = new Set(before.split("\n"));
-  return after.split("\n").filter((line) => hasTurkish(line) && !old.has(line));
+  return newBlockedLines(PRESETS.turkish, before, after);
 }
 
 /** The metadata block of a file, or undefined when it has none. */

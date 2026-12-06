@@ -1,10 +1,16 @@
 ---
 type: changelog
 description: Release notes for Rheingold, newest first.
-last-updated: 2026-11-29
+last-updated: 2026-12-06
 ---
 
 # Changelog
+
+## Unreleased - 2026-12-06
+
+- Touchbar Rheingold (`.agents/packages/touchbar-rheingold`): a macOS Touch Bar info bar that shows each AI agent host (Claude Code, Codex, Cursor, Pi) with its own mascot and state (ready, working, needs you, done); long-press a slot for model, context, plan usage and session. Swift, SwiftPM, no install: the hook engine starts the built bundle on the first prompt and it quits after 10 idle minutes. Code ported from nokzon/touchbar-claude stays MIT (see its `THIRD-PARTY-NOTICES.md`).
+- `touchbar` hook rule (ADR 0015 with amendments 1 to 3): observe-only, last in `HOOK_RULES`; writes one state record per session to `~/.rheingold/touchbar/v1/sessions/` (contract v1, optional `model`, Cursor folder from `workspace_roots`) and starts the bundle (env `RHEINGOLD_TOUCHBAR_APP`, empty disables it). `HookEvent.host`, optional `onNotification` and `onSessionEnd` handlers in the engine.
+- `blockedChars` is read: the file-language guard takes its characters from the config (`"turkish"` preset, any other text blocks its own characters, empty blocks nothing); closes the known gap of 0.2.0.
 
 ## 0.2.0 - 2026-11-29
 

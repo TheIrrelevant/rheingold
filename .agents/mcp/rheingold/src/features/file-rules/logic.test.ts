@@ -5,8 +5,9 @@
  * @depends: features/file-rules/index.ts, hosts/index.ts, infra/fakes.ts, infra/paths.ts
  * last-updated: 2026-11-29
  * last-model: claude-opus-5-5 (example-engineer)
- * last-change: create (pilot S7b, before Checkpoint 2)
+ * last-change: deps carry the turkish preset (2026-11-30); earlier: create (pilot S7b, before Checkpoint 2)
  */
+import { blockedChars } from "../../kernel/index.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createEditSnapshot } from "../../hosts/index.ts";
@@ -16,7 +17,7 @@ import * as rules from "./index.ts";
 
 const HEAD = "/*\n * ---metadata---\n * type: app-source\n * @description: x\n */\n";
 const fs = memoryFs({ "/ws/src/a.ts": `${HEAD}const a = 1;\n`, "/ws/src/legacy.ts": "const b = 2;\n" });
-const deps: rules.FileRulesDeps = { paths: createPaths("/ws"), snapshot: createEditSnapshot(fs), files: rules.createFileText(fs), seen: rules.createSeenList(memoryTempStore()) };
+const deps: rules.FileRulesDeps = { paths: createPaths("/ws"), snapshot: createEditSnapshot(fs), files: rules.createFileText(fs), seen: rules.createSeenList(memoryTempStore()), blocked: blockedChars("turkish") };
 const turkish = String.fromCharCode(0x11f);
 
 test("writes: Turkish lines, metadata header, legacy files", () => {

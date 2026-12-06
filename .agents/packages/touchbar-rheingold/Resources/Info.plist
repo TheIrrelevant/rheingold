@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- ---metadata--- Touchbar Rheingold app bundle Info.plist: bundle id, menu-bar-only (LSUIElement). Slice 1b.1. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key><string>com.kraftreich.TouchbarRheingold</string>
+	<key>CFBundleName</key><string>Touchbar Rheingold</string>
+	<key>CFBundleDisplayName</key><string>Touchbar Rheingold</string>
+	<key>CFBundleExecutable</key><string>TouchbarRheingold</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>0.1.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>LSMinimumSystemVersion</key><string>14.0</string>
+	<key>LSUIElement</key><true/>
+	<key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>

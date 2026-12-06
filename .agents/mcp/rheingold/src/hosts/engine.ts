@@ -4,11 +4,11 @@
  * @description: Ordered hook engine (ADR 0004): routes one Claude-shaped payload by event to the HookRule handlers in list order. First deny / first stop text wins; prompt texts join in list order. Per-rule fail-open (ADR 0005, S10a): a handler that throws is reported through Log and counts as allow / no text; the other rules still run.
  * @layer: backend
  * @depends: kernel/prompt-text.ts, kernel/hook-rule.ts, kernel/ports.ts, kernel/types.ts, kernel/shell-command.ts
- * last-updated: 2026-11-29
+ * last-updated: 2026-12-05
  * last-model: claude-opus-5-5 (example-engineer)
- * last-change: prompt rules see only the user's own text (pilot S10c, B1); earlier: per-rule fail-open (pilot S10a); earlier: create (pilot S9a)
+ * last-change: host on every event, notification / permissionrequest / sessionend routed to onNotification / onSessionEnd (ADR 0015); earlier: prompt rules see only the user's own text (pilot S10c, B1); earlier: per-rule fail-open (pilot S10a); earlier: create (pilot S9a)
  */
-import { userText, type HookEvent, type HookRule, type Log, type Outcome, type Paths, type Payload, type SessionPort, type SessionView, type ToolEvent, type Verdict } from "../kernel/index.ts";
+import { userText, type AgentHost, type HookEvent, type HookRule, type Log, type Outcome, type Paths, type Payload, type SessionPort, type SessionView, type ToolEvent, type Verdict } from "../kernel/index.ts";
 
 export interface EngineDeps {
   paths: Paths;
@@ -42,7 +42,7 @@ export function targetPath(paths: Paths, payload: Payload): string | undefined {
   return raw === undefined ? undefined : paths.isAbsolute(raw) ? raw : paths.resolve(payload.cwd ?? paths.root, raw);
 }
 
-function toolEvent(deps: EngineDeps, payload: Payload): ToolEvent {
+function toolEvent(deps: EngineDeps, payload: Payload, host?: AgentHost): ToolEvent {
   const tool = payload.tool_name ?? "";
   const input = payload.tool_input ?? {};
   const path = targetPath(deps.paths, payload);
@@ -60,6 +60,7 @@ function toolEvent(deps: EngineDeps, payload: Payload): ToolEvent {
   return {
     session: sessionOf(payload),
     payload,
+    host,
     tool,
     input,
     cwd: payload.cwd ?? deps.paths.root,
@@ -92,9 +93,9 @@ function firstText(rules: HookRule[], log: Log, handler: string, text: (rule: Ho
 }
 
 /** Routes one hook payload by its event name (case-insensitive), as the legacy handle() did. */
-export function runHook(rules: HookRule[], deps: EngineDeps, payload: Payload): Outcome {
+export function runHook(rules: HookRule[], deps: EngineDeps, payload: Payload, host?: AgentHost): Outcome {
   const event = (payload.hook_event_name ?? "PreToolUse").toLowerCase();
-  const base: HookEvent = { session: sessionOf(payload), payload };
+  const base: HookEvent = { session: sessionOf(payload), payload, host };
   const { log } = deps;
   const each = (handler: string, run: (rule: HookRule) => void) => {
     for (const rule of rules) guard(log, rule, handler, () => run(rule), undefined);
@@ -116,14 +117,14 @@ export function runHook(rules: HookRule[], deps: EngineDeps, payload: Payload): 
       return { kind: "verdict", verdict: firstDeny(rules, log, "onShell", (r) => r.onShell?.(ev)) };
     }
     case "pretooluse": {
-      const ev = toolEvent(deps, payload);
+      const ev = toolEvent(deps, payload, host);
       const verdict = firstDeny(rules, log, "onPreTool", (r) => r.onPreTool?.(ev));
       if (verdict.allow) each("onAllowed", (r) => r.onAllowed?.(ev));
       return { kind: "verdict", verdict };
     }
     case "posttooluse":
     case "aftermcpexecution": {
-      const ev = toolEvent(deps, payload);
+      const ev = toolEvent(deps, payload, host);
       return { kind: "context", text: firstText(rules, log, "onPostTool", (r) => r.onPostTool?.(ev)) };
     }
     case "subagentstop": {
@@ -131,6 +132,16 @@ export function runHook(rules: HookRule[], deps: EngineDeps, payload: Payload): 
       each("onSubagentStop", (r) => r.onSubagentStop?.(ev));
       return { kind: "stop" };
     }
+    case "notification":
+    case "permissionrequest": {
+      const raw = (payload as Record<string, unknown>).notification_type;
+      const kind = event === "permissionrequest" ? "permission_prompt" : typeof raw === "string" ? raw : undefined;
+      each("onNotification", (r) => r.onNotification?.({ ...base, kind }));
+      return { kind: "context" };
+    }
+    case "sessionend":
+      each("onSessionEnd", (r) => r.onSessionEnd?.(base));
+      return { kind: "context" };
     case "stop":
       return { kind: "stop", text: firstText(rules, log, "onStop", (r) => r.onStop?.(base)) };
     default:
